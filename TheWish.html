@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2026 | Utkarsh Singh</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #ui {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 8vw, 5rem);
+            margin: 0;
+            text-shadow: 0 0 20px #ff0055;
+            letter-spacing: 5px;
+        }
+
+        .year {
+            font-size: clamp(4rem, 15vw, 9rem);
+            display: block;
+            background: linear-gradient(to bottom, #ffd700, #ffae00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.5));
+        }
+
+        /* Signature Styling */
+        .signature {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            z-index: 100;
+            text-shadow: 0 0 10px #000;
+        }
+
+        /* Lantern Styles */
+        .lantern {
+            position: absolute;
+            width: 35px;
+            height: 50px;
+            background: rgba(255, 100, 50, 0.9);
+            border-radius: 8px 8px 4px 4px;
+            box-shadow: 0 0 25px #ff5722, inset 0 0 15px #ffeb3b;
+            bottom: -60px;
+            z-index: 50; /* Above the background, behind the text */
+            animation: floatUp 20s linear forwards;
+        }
+
+        .lantern::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #fff, 0 0 30px #ffeb3b;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-120vh) translateX(50px) rotate(15deg); opacity: 0; }
+        }
+
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h1>HAPPY NEW YEAR</h1>
+        <span class="year">2026</span>
+    </div>
+
+    <div class="signature">By - Utkarsh Singh</div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, color, speed, angle) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: Math.cos(angle) * speed,
+                    y: Math.sin(angle) * speed
+                };
+                this.friction = 0.96;
+                this.gravity = 0.15;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.01 + 0.01;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.decay;
+            }
+        }
+
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.6);
+            const color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+            for (let i = 0; i < 80; i++) {
+                particles.push(new Particle(x, y, color, Math.random() * 6 + 2, (Math.PI * 2 / 80) * i));
+            }
+        }
+
+        function createLantern() {
+            const lantern = document.createElement('div');
+            lantern.className = 'lantern';
+            // Random horizontal position
+            lantern.style.left = Math.random() * 95 + 'vw';
+            // Random scale to give depth
+            const scale = Math.random() * 0.5 + 0.5;
+            lantern.style.transform = `scale(${scale})`;
+            document.body.appendChild(lantern);
+            
+            // Clean up lantern after it leaves the screen
+            setTimeout(() => lantern.remove(), 20000);
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) {
+                    p.update();
+                    p.draw();
+                } else {
+                    particles.splice(i, 1);
+                }
+            });
+
+            if (Math.random() < 0.04) createFirework();
+            requestAnimationFrame(animate);
+        }
+
+        // Start effects
+        setInterval(createLantern, 1500); // Create a lantern every 1.5 seconds
+        animate();
+    </script>
+</body>
+</html>
